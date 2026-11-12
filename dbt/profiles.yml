@@ -1,0 +1,13 @@
+# Connection settings for dbt. Safe to commit: it signs in with the Google
+# login saved on this machine and reads the project ID from the environment.
+stream_to_steam:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GCP_PROJECT_ID') }}"
+      dataset: stream_to_steam
+      location: us-east1
+      threads: 4
+      priority: interactive

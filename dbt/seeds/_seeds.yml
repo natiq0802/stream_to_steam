@@ -1,0 +1,12 @@
+version: 2
+
+seeds:
+  - name: tracked_games
+    description: >
+      The games the pipeline tracks, mapping each Steam app ID to its Twitch
+      game ID. The Python extractors read this same file.
+    columns:
+      - name: steam_appid
+        tests: [unique, not_null]
+      - name: twitch_game_id
+        tests: [unique, not_null]

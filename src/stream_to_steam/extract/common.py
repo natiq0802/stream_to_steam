@@ -16,7 +16,7 @@ from urllib3.util.retry import Retry
 log = logging.getLogger(__name__)
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-TRACKED_GAMES_PATH = REPO_ROOT / "config" / "tracked_games.csv"
+TRACKED_GAMES_PATH = REPO_ROOT / "dbt" / "seeds" / "tracked_games.csv"
 RAW_ROOT = REPO_ROOT / "data" / "raw"
 
 

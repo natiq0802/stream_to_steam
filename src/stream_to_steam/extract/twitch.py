@@ -1,7 +1,7 @@
 """Extract live streams per game from the Twitch API and land them as raw JSON.
 
 Twitch has no "viewers per game" endpoint, so one run pages through the live
-streams of every game in config/tracked_games.csv (most-watched first) and
+streams of every game in dbt/seeds/tracked_games.csv (most-watched first) and
 writes one record per stream under data/raw/twitch/streams/. Summing viewers
 per game happens later, in dbt.
 """

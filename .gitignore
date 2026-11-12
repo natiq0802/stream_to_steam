@@ -19,3 +19,9 @@ logs/
 # macOS
 .DS_Store
 .env.example
+
+# dbt local state
+dbt/.user.yml
+
+# Local Airflow state
+.airflow/

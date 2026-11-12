@@ -1,6 +1,6 @@
 """Extract current player counts from the Steam Web API and land them as raw JSON.
 
-One run fetches every game in config/tracked_games.csv and writes a single
+One run fetches every game in dbt/seeds/tracked_games.csv and writes a single
 JSON Lines file (one record per game) under data/raw/steam/player_counts/.
 """
 

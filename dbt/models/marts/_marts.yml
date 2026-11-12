@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: fct_game_popularity_hourly
+    description: >
+      One row per tracked game per hour, with Steam concurrent players and
+      Twitch viewership side by side. Either side is null for an hour in
+      which that source's extractor did not run.
+    columns:
+      - name: game_hour_id
+        description: Steam app ID plus the hour; the table's primary key.
+        tests: [unique, not_null]
+      - name: steam_appid
+        tests: [not_null]
+      - name: snapshot_hour
+        tests: [not_null]
+      - name: viewers_per_player
+        description: Twitch viewers divided by Steam players in the same hour.
+      - name: top_stream_share
+        description: Share of the game's Twitch viewers watching its biggest stream.

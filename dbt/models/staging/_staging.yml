@@ -1,0 +1,34 @@
+version: 2
+
+models:
+  - name: stg_steam__player_counts
+    description: Steam player counts, one row per game per extractor run.
+    columns:
+      - name: steam_appid
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('tracked_games')
+                field: steam_appid
+      - name: player_count
+        tests: [not_null]
+      - name: fetched_at
+        tests: [not_null]
+
+  - name: stg_twitch__streams
+    description: Live Twitch streams, one row per stream per extractor run.
+    columns:
+      - name: stream_id
+        tests: [not_null]
+      - name: twitch_game_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('tracked_games')
+                field: twitch_game_id
+      - name: viewer_count
+        tests: [not_null]
+      - name: fetched_at
+        tests: [not_null]

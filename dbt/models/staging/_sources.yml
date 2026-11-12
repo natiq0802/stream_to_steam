@@ -1,0 +1,17 @@
+version: 2
+
+sources:
+  - name: raw
+    description: External tables over the raw JSON files in Cloud Storage.
+    database: "{{ env_var('GCP_PROJECT_ID') }}"
+    schema: stream_to_steam_raw
+    config:
+      loaded_at_field: fetched_at
+      freshness:
+        warn_after: {count: 3, period: hour}
+        error_after: {count: 12, period: hour}
+    tables:
+      - name: steam_player_counts
+        description: One row per tracked game per extractor run.
+      - name: twitch_streams
+        description: One row per live stream per tracked game per extractor run.

@@ -1,0 +1,23 @@
+name: stream_to_steam
+version: "1.0.0"
+profile: stream_to_steam
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+
+models:
+  stream_to_steam:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table
+
+seeds:
+  stream_to_steam:
+    tracked_games:
+      +column_types:
+        steam_appid: int64
+        twitch_game_id: string
