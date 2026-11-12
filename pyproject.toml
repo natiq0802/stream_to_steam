@@ -5,6 +5,7 @@ description = "Hourly batch pipeline tracking Twitch viewership and Steam player
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "google-cloud-storage>=3.17.1",
     "pydantic>=2.7",
     "python-dotenv>=1.2.4",
     "requests>=2.32",

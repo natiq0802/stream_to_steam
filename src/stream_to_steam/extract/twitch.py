@@ -20,6 +20,7 @@ from stream_to_steam.extract.common import (
     REPO_ROOT,
     build_session,
     load_tracked_games,
+    upload_raw_file,
     write_records,
 )
 
@@ -139,6 +140,7 @@ def run() -> Path:
         len(games),
         out_path,
     )
+    upload_raw_file(out_path)
     return out_path
 
 

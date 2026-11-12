@@ -15,6 +15,7 @@ from stream_to_steam.extract.common import (
     RAW_ROOT,
     build_session,
     load_tracked_games,
+    upload_raw_file,
     write_records,
 )
 
@@ -62,6 +63,7 @@ def run() -> Path:
 
     out_path = write_records(records, fetched_at, RAW_DIR)
     log.info("Wrote %d of %d games to %s", len(records), len(appids), out_path)
+    upload_raw_file(out_path)
     return out_path
 
 
