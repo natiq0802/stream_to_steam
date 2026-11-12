@@ -1,0 +1,26 @@
+# systemd user service that keeps Airflow running for the stream_to_steam pipeline.
+#
+# Install (on the machine that runs the pipeline, repo cloned to ~/stream_to_steam):
+#   mkdir -p ~/.config/systemd/user
+#   cp deploy/stream_to_steam_airflow.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now stream_to_steam_airflow
+#   sudo loginctl enable-linger "$USER"    # keep it running when logged out
+#
+# Logs:  journalctl --user -u stream_to_steam_airflow -f
+
+[Unit]
+Description=Airflow for the stream_to_steam pipeline
+
+[Service]
+WorkingDirectory=%h/stream_to_steam
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+# Serve the web UI on this machine only; reach it from elsewhere over an SSH tunnel.
+Environment=AIRFLOW__API__HOST=127.0.0.1
+ExecStart=%h/stream_to_steam/scripts/airflow_local.sh
+Restart=always
+RestartSec=30
+TimeoutStopSec=60
+
+[Install]
+WantedBy=default.target

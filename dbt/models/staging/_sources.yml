@@ -10,6 +10,8 @@ sources:
       freshness:
         warn_after: {count: 3, period: hour}
         error_after: {count: 12, period: hour}
+        # Only look in recent days' files for the newest record.
+        filter: "date >= date_sub(current_date(), interval 1 day)"
     tables:
       - name: steam_player_counts
         description: One row per tracked game per extractor run.

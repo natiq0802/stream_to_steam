@@ -6,6 +6,11 @@ model-paths: ["models"]
 seed-paths: ["seeds"]
 test-paths: ["tests"]
 
+vars:
+  # How many days back a normal run reads raw files: today plus this many
+  # earlier days. Keeps the cost of a run flat however much history exists.
+  lookback_days: 1
+
 models:
   stream_to_steam:
     staging:
@@ -14,6 +19,13 @@ models:
       +materialized: view
     marts:
       +materialized: table
+
+# Tests on raw data only look at today and yesterday. Older data was tested
+# when it arrived. (Project vars cannot be used in this file, hence the literal 1.)
+data_tests:
+  stream_to_steam:
+    staging:
+      +where: "snapshot_date >= date_sub(current_date(), interval 1 day)"
 
 seeds:
   stream_to_steam:

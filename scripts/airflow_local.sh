@@ -14,7 +14,16 @@ export AIRFLOW_HOME="$PWD/.airflow"
 export AIRFLOW__CORE__DAGS_FOLDER="$PWD/dags"
 export AIRFLOW__CORE__LOAD_EXAMPLES=False
 
-exec uv run --no-project --python 3.11 \
-    --with "apache-airflow==3.4.0" \
-    --with "apache-airflow-providers-standard" \
-    airflow "${@:-standalone}"
+airflow() {
+    uv run --no-project --python 3.11 \
+        --with "apache-airflow==3.4.0" \
+        --with "apache-airflow-providers-standard" \
+        airflow "$@"
+}
+
+# First run on this machine: create Airflow's database before anything else.
+if [ ! -f "$AIRFLOW_HOME/airflow.db" ]; then
+    airflow db migrate
+fi
+
+airflow "${@:-standalone}"

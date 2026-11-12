@@ -12,7 +12,9 @@ for the same games, to see whether streams lead to players.
 3. **Load**: BigQuery external tables read the bucket files directly.
 4. **Transform** (dbt): staging views clean each source, intermediate views
    roll them up to one row per game per hour, and
-   `fct_game_popularity_hourly` joins the two.
+   `fct_game_popularity_hourly` joins the two. That table is incremental:
+   each run reads only the last two days of raw files, so the cost of a run
+   stays flat as history grows.
 
 5. **Orchestrate** (Airflow): the `stream_to_steam_hourly` DAG runs both
    extractors, checks source freshness, then runs `dbt build`, every hour with
@@ -24,9 +26,19 @@ Requires [uv](https://docs.astral.sh/uv/), the `gcloud` CLI, a Google Cloud
 project with a bucket and a `stream_to_steam_raw` BigQuery dataset, and a
 Twitch developer app.
 
+Create a `.env` file in the repo root with your own values. Git ignores it.
+
+```
+TWITCH_CLIENT_ID=
+TWITCH_CLIENT_SECRET=
+GCP_PROJECT_ID=
+GCS_BUCKET=
+```
+
+Then:
+
 ```bash
 uv sync
-cp .env.example .env   # then fill in your own values
 gcloud auth application-default login
 uv run python -m stream_to_steam.load.external_tables   # one time
 ```
