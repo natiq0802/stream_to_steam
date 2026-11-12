@@ -1,11 +1,11 @@
-appid,name
-730,Counter-Strike 2
-570,Dota 2
-578080,PUBG: BATTLEGROUNDS
-1172470,Apex Legends
-271590,Grand Theft Auto V
-1245620,ELDEN RING
-252490,Rust
-440,Team Fortress 2
-1086940,Baldur's Gate 3
-413150,Stardew Valley
+steam_appid,twitch_game_id,name
+730,32399,Counter-Strike 2
+570,29595,Dota 2
+578080,493057,PUBG: BATTLEGROUNDS
+1172470,511224,Apex Legends
+271590,32982,Grand Theft Auto V
+1245620,512953,ELDEN RING
+252490,263490,Rust
+440,16676,Team Fortress 2
+1086940,512923,Baldur's Gate 3
+413150,490744,Stardew Valley
