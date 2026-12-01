@@ -23,6 +23,7 @@ operating manual, with the real names, paths and commands for this setup.
 14. [Rebuilding from scratch](#14-rebuilding-from-scratch)
 15. [Known limitations and open work](#15-known-limitations-and-open-work)
 16. [Glossary](#16-glossary)
+17. [The dashboard](#17-the-dashboard)
 
 ---
 
@@ -1280,8 +1281,17 @@ personal Gmail. Do not switch the DAG on there.
   lingering is on, but the laptop has not actually been rebooted since.
 - **No alerting.** A failed run is only visible if you look. The freshness
   check and the queries in section 9 are the current safety net.
-- **Twitch paging is capped** at 10 pages per game, so `twitch_viewers` and
-  `live_streams` are slight undercounts for the biggest games.
+- **Twitch paging is capped** at 10 pages (1,000 streams) per game. As of
+  Dec 1 no hour has hit it, but GTA V, Apex, CS2 and Dota 2 have peaked at
+  950–968 streams. The dashboard's health page shows how close each game gets.
+  If one reaches the cap, raise `MAX_PAGES` in `extract/twitch.py`.
+- **Steam sometimes reports 0 players** for a busy game (seen once: Rust,
+  ELDEN RING and GTA V at 13:00 UTC on Nov 28). The rows stay in the table;
+  the dashboard treats them as missing and lists them on its health page.
+- **Tailscale logins expire.** The laptop dropped off the tailnet around
+  Nov 24 while the pipeline kept running. Fix: on the laptop,
+  `sudo systemctl restart tailscaled` and `sudo tailscale up`, then disable
+  key expiry for it in the Tailscale admin console.
 - **Zero streams and a failed extract look the same** in the final table
   (null Twitch columns).
 - **Steam counts Steam only.** Console and other-launcher players are invisible.
@@ -1290,7 +1300,7 @@ personal Gmail. Do not switch the DAG on there.
 - **Local raw files on the laptop are never cleaned up** automatically.
 - **Single machine.** If the laptop is down, collection stops.
 - **No Docker setup.** Airflow runs directly via `uv`.
-- **Not built yet:** the dashboard, Steam price tracking.
+- **Not built yet:** Steam price tracking.
 
 ## 16. Glossary
 
@@ -1319,3 +1329,119 @@ personal Gmail. Do not switch the DAG on there.
 | **JSON Lines** | A text file with one JSON object per line |
 | **Tailscale** | The private network that makes the laptop reachable from the Mac |
 | **UTC** | The time zone used for every timestamp in the data |
+
+## 17. The dashboard
+
+A Streamlit app that reads `stream_to_steam.fct_game_popularity_hourly` and
+nothing else.
+
+### Files
+
+| Path | What it does |
+|---|---|
+| `dashboard/app.py` | Entry point. Sets up the two pages and the sidebar. |
+| `dashboard/data.py` | BigQuery connection, the one query, colors and the chart theme. |
+| `dashboard/charts.py` | The line chart with a hover crosshair, used on both pages. |
+| `dashboard/views/games.py` | "Played vs watched": ratios, scatter, small multiples, one game in detail. |
+| `dashboard/views/health.py` | "Pipeline health": freshness, missing hours, Steam glitches, stream cap. |
+| `dashboard/requirements.txt` | Pinned packages for Streamlit Community Cloud (it does not use `uv`). |
+| `.streamlit/config.toml` | Theme colors and settings, read both locally and in the cloud. |
+| `.streamlit/secrets.toml` | Local secrets file, if you ever make one. Git ignores it. |
+
+### Why it costs nothing
+
+- `load_hourly()` is cached for one hour and shared by every visitor, so at
+  most 24 queries run a day, however many people visit.
+- The whole table is a few MB, and each query is billed at the 10 MB minimum:
+  about 240 MB a day, well inside the free 1 TB a month.
+- `maximum_bytes_billed` makes BigQuery refuse any dashboard query over 100 MB.
+- The hosted app uses a service account that can only run queries and read the
+  `stream_to_steam` dataset. It cannot write, delete, or read the bucket.
+
+### Run it locally
+
+```bash
+uv run --group dashboard --env-file .env streamlit run dashboard/app.py
+```
+
+Open http://localhost:8501. It uses your own Google login (Application Default
+Credentials). If it fails with an auth error, run
+`gcloud auth application-default login` as natiq0802@gmail.com.
+
+The first load takes a few seconds while it queries BigQuery. After that,
+data is up to an hour old. To force fresh data, open the ⋮ menu and choose
+"Clear cache", or restart it.
+
+### One-time setup: a read-only service account
+
+Run these on the Mac, with `gcloud config get account` showing your Gmail:
+
+```bash
+gcloud iam service-accounts create stream-to-steam-dashboard --display-name="stream_to_steam dashboard (read-only)"
+```
+
+```bash
+gcloud projects add-iam-policy-binding stream-to-steam-0802 --member="serviceAccount:stream-to-steam-dashboard@stream-to-steam-0802.iam.gserviceaccount.com" --role="roles/bigquery.jobUser" --condition=None
+```
+
+```bash
+bq query --use_legacy_sql=false 'GRANT `roles/bigquery.dataViewer` ON SCHEMA `stream-to-steam-0802.stream_to_steam` TO "serviceAccount:stream-to-steam-dashboard@stream-to-steam-0802.iam.gserviceaccount.com"'
+```
+
+The first command creates the account. The second lets it run queries, billed
+to your project. The third lets it read the `stream_to_steam` dataset only,
+not the raw dataset or the bucket.
+
+Then create a key and turn it into the format Streamlit's secrets box expects:
+
+```bash
+gcloud iam service-accounts keys create ~/dashboard-key.json --iam-account=stream-to-steam-dashboard@stream-to-steam-0802.iam.gserviceaccount.com
+```
+
+```bash
+python3 -c 'import json,os;k=json.load(open(os.path.expanduser("~/dashboard-key.json")));print("[gcp_service_account]");[print(f"{n} = {json.dumps(v)}") for n,v in k.items()]' | pbcopy
+```
+
+The second command copies the TOML to your clipboard without printing it.
+
+### Deploy to Streamlit Community Cloud
+
+1. Commit and push `dashboard/`, `.streamlit/config.toml` and the other changes.
+2. Go to https://share.streamlit.io and sign in with GitHub. Allow it access
+   to the `stream_to_steam` repo (private repos work).
+3. Choose **Create app**, then **Deploy a public app from GitHub**:
+   - Repository: your `stream_to_steam` repo, branch `main`
+   - Main file path: `dashboard/app.py`
+   - App URL: pick something readable, such as `stream-to-steam`
+4. Open **Advanced settings**: choose Python 3.12, paste the clipboard into
+   **Secrets**, and save.
+5. Click **Deploy**. The first build takes a few minutes.
+6. Once it loads, delete the local key: `rm ~/dashboard-key.json`. The only
+   copy now lives in Streamlit's secrets.
+7. To let recruiters see it without a login, check the app's sharing settings
+   and make it public.
+
+Every push to `main` redeploys the app automatically.
+
+### When things go wrong
+
+| Symptom | Likely cause and fix |
+|---|---|
+| "Access Denied" or 403 in the hosted app | A role is missing. Re-run the two permission commands above. |
+| Hosted app shows a `KeyError` for `gcp_service_account` | The secrets weren't saved. Paste them again under the app's **Settings → Secrets**. |
+| The app is asleep | Free apps sleep after days without visitors. Click "Yes, get this app back up"; it wakes in under a minute. |
+| Health page says "Running late" or "Stale" | The pipeline stopped. Work through section 11, starting with the laptop and section 8. |
+| "Query exceeded limit for bytes billed" | The table has outgrown the 100 MB guard (years away). Raise `MAX_BYTES_BILLED` in `dashboard/data.py`. |
+
+### Rotating the key
+
+Create a new key and paste it into the secrets, as in the setup above. Then
+list the keys and delete the old one:
+
+```bash
+gcloud iam service-accounts keys list --iam-account=stream-to-steam-dashboard@stream-to-steam-0802.iam.gserviceaccount.com
+```
+
+```bash
+gcloud iam service-accounts keys delete KEY_ID --iam-account=stream-to-steam-dashboard@stream-to-steam-0802.iam.gserviceaccount.com
+```

@@ -25,3 +25,6 @@ dbt/.user.yml
 
 # Local Airflow state
 .airflow/
+
+# Streamlit secrets (service account key for the dashboard)
+.streamlit/secrets.toml

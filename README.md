@@ -68,6 +68,27 @@ To run the whole pipeline once without the scheduler:
 scripts/airflow_local.sh dags test stream_to_steam_hourly
 ```
 
+## Dashboard
+
+A Streamlit app in `dashboard/` reads the final table and has two pages:
+
+- **Played vs watched**: Steam players next to Twitch viewers for each game,
+  hour by hour, plus a weekly heatmap for any one game.
+- **Pipeline health**: freshness, missing or partial hours, Steam glitches,
+  and how close each game gets to the Twitch paging cap.
+
+It loads the table at most once an hour, shared by every visitor, so traffic
+does not add BigQuery cost. Each query is also refused if it would bill more
+than 100 MB.
+
+```bash
+uv run --group dashboard --env-file .env streamlit run dashboard/app.py
+```
+
+Locally it uses your `gcloud auth application-default login`. When hosted on
+Streamlit Community Cloud, it uses a read-only service account whose key is
+stored in the app's secrets (see `docs/MANUAL.md`, section 17).
+
 ## Checks
 
 ```bash
