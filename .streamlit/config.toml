@@ -1,4 +1,4 @@
-# Steam navy surfaces with Twitch purple accents.
+# Steam navy surfaces with Twitch purple accents and square corners.
 [theme]
 base = "dark"
 primaryColor = "#9146ff"
@@ -7,10 +7,13 @@ secondaryBackgroundColor = "#233447"
 textColor = "#c7d5e0"
 linkColor = "#66c0f4"
 borderColor = "#2f4458"
-font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-headingFont = "Inter"
+# Steam uses Motiva Sans (licensed to Valve) and falls back to Arial. Body text
+# uses that fallback; headings use Montserrat, a free geometric sans in the same spirit.
+font = "Arial, Helvetica, sans-serif"
+headingFont = "Montserrat:https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap"
 headingFontWeights = [800, 700, 700, 600, 600, 600]
-baseRadius = "0.5rem"
+baseRadius = "none"
+buttonRadius = "none"
 chartCategoricalColors = ["#3d9be9", "#9146ff"]
 
 [server]

@@ -1346,7 +1346,7 @@ nothing else.
 | `dashboard/views/games.py` | "Played vs watched": ratios, scatter, small multiples, one game in detail. |
 | `dashboard/views/health.py` | "Pipeline health": freshness, missing hours, Steam glitches, stream cap. |
 | `dashboard/requirements.txt` | Pinned packages for Streamlit Community Cloud (it does not use `uv`). |
-| `.streamlit/config.toml` | Theme: Steam navy background, Twitch purple accents, Inter font. Read locally and in the cloud. |
+| `.streamlit/config.toml` | Theme: Steam navy background, Twitch purple accents, square corners, Montserrat headings and Arial body text (Steam's own font, Motiva Sans, is licensed to Valve). Read locally and in the cloud. |
 | `.streamlit/secrets.toml` | Local secrets file, if you ever make one. Git ignores it. |
 
 ### Why it costs nothing

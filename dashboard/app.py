@@ -5,7 +5,7 @@ from ui import apply_style
 
 st.set_page_config(
     page_title="Stream to Steam",
-    page_icon="🎮",
+    page_icon=":material/sports_esports:",
     layout="wide",
     initial_sidebar_state="collapsed",
 )

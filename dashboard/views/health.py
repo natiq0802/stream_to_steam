@@ -47,12 +47,19 @@ age_text = (
 )
 if age < WARN_AFTER:
     st.success(
-        f"**On time.** Newest hour {latest_hour:%b %-d, %H:00} UTC, {age_text} old.", icon="✅"
+        f"**On time.** Newest hour {latest_hour:%b %-d, %H:00} UTC, {age_text} old.",
+        icon=":material/check_circle:",
     )
 elif age < ERROR_AFTER:
-    st.warning(f"**Running late.** Newest hour is {age_text} old (warns after 3 hours).", icon="⚠️")
+    st.warning(
+        f"**Running late.** Newest hour is {age_text} old (warns after 3 hours).",
+        icon=":material/warning:",
+    )
 else:
-    st.error(f"**Stale.** Newest hour is {age_text} old (errors after 12 hours).", icon="🛑")
+    st.error(
+        f"**Stale.** Newest hour is {age_text} old (errors after 12 hours).",
+        icon=":material/error:",
+    )
 
 # ---- Completeness --------------------------------------------------------------
 all_hours = pd.date_range(df["snapshot_hour"].min(), latest_hour, freq="h")
@@ -95,7 +102,7 @@ if len(zero_players):
     st.warning(
         f"**Steam glitch:** {len(zero_players)} game-hours where Steam reported 0 players. "
         "The game pages treat these as missing.",
-        icon="⚠️",
+        icon=":material/warning:",
     )
     st.dataframe(
         zero_players,

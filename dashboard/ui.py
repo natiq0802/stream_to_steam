@@ -22,18 +22,20 @@ header[data-testid="stHeader"] > div:has([data-testid="stTopNavLink"]),
 
 .s2s-eyebrow {{ color: {TWITCH}; font-weight: 700; letter-spacing: .14em;
                font-size: .78rem; text-transform: uppercase; margin-bottom: .25rem; }}
+[data-testid="stHeading"] h1, [data-testid="stHeading"] h2, [data-testid="stHeading"] h3,
+.s2s-hero h1, .s2s-banner .label .title {{ font-family: Montserrat, Arial, sans-serif; }}
 .s2s-hero h1 {{ font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.1; margin: 0 0 .6rem; color: #fff; }}
 .s2s-hero p {{ font-size: 1.02rem; line-height: 1.6; max-width: 820px; margin: 0 0 .9rem; }}
 .s2s-chips {{ display: flex; gap: .6rem; flex-wrap: wrap; margin: .2rem 0 1.4rem; }}
 .s2s-chip {{ display: inline-flex; align-items: center; gap: .45rem; font-size: .85rem;
-            padding: .3rem .75rem; border-radius: 999px; background: #233447;
+            padding: .3rem .75rem; border-radius: 0; background: #233447;
             border: 1px solid #2f4458; }}
-.s2s-dot {{ width: .7rem; height: .7rem; border-radius: 50%; display: inline-block; }}
+.s2s-dot {{ width: .7rem; height: .7rem; border-radius: 0; display: inline-block; }}
 .s2s-chip a {{ color: inherit; text-decoration: none; }}
 
 .s2s-games {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
              gap: .8rem; margin: .2rem 0 1.6rem; }}
-.s2s-card {{ background: #16202d; border: 1px solid #2a3f54; border-radius: .5rem;
+.s2s-card {{ background: #16202d; border: 1px solid #2a3f54; border-radius: 0;
             overflow: hidden; }}
 .s2s-card img {{ width: 100%; aspect-ratio: 460 / 215; object-fit: cover; display: block; }}
 .s2s-card .body {{ padding: .5rem .65rem .6rem; }}
@@ -43,7 +45,7 @@ header[data-testid="stHeader"] > div:has([data-testid="stTopNavLink"]),
                   color: {INK_MUTED}; }}
 .s2s-card .nums b {{ color: #c7d5e0; font-weight: 600; }}
 
-.s2s-banner {{ position: relative; border-radius: .6rem; overflow: hidden; height: 190px;
+.s2s-banner {{ position: relative; border-radius: 0; overflow: hidden; height: 190px;
               margin: .4rem 0 1rem; background-size: cover; background-position: center; }}
 .s2s-banner::after {{ content: ""; position: absolute; inset: 0;
                      background: linear-gradient(90deg, {NAVY} 0%, rgba(27,40,56,.75) 38%,
@@ -55,7 +57,7 @@ header[data-testid="stHeader"] > div:has([data-testid="stTopNavLink"]),
 
 .s2s-flow {{ display: flex; flex-wrap: wrap; align-items: center; gap: .4rem;
             margin: .4rem 0 1.2rem; font-size: .85rem; }}
-.s2s-step {{ background: #233447; border: 1px solid #2f4458; border-radius: .4rem;
+.s2s-step {{ background: #233447; border: 1px solid #2f4458; border-radius: 0;
             padding: .35rem .65rem; }}
 .s2s-step small {{ display: block; color: {INK_MUTED}; font-size: .72rem; }}
 .s2s-arrow {{ color: {INK_MUTED}; }}

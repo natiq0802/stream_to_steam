@@ -333,7 +333,7 @@ week = (
 )
 heatmap = (
     alt.Chart(week)
-    .mark_rect(cornerRadius=2, stroke=NAVY, strokeWidth=2)
+    .mark_rect(stroke=NAVY, strokeWidth=2)
     .encode(
         x=alt.X("hour:O", title="Hour of day (ET)", axis=alt.Axis(labelAngle=0)),
         y=alt.Y("weekday:O", sort=WEEKDAYS, title=None),

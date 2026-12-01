@@ -105,7 +105,7 @@ def _chart_theme() -> alt.theme.ThemeConfig:
     return {
         "config": {
             "background": "transparent",
-            "font": "Inter, sans-serif",
+            "font": "Arial, Helvetica, sans-serif",
             "view": {"stroke": None},
             "axis": axis,
             "axisX": {"grid": False},
@@ -113,7 +113,7 @@ def _chart_theme() -> alt.theme.ThemeConfig:
             "header": {"labelColor": INK, "labelFontSize": 12, "labelFontWeight": 600},
             "title": {"color": INK, "anchor": "start", "fontSize": 13, "fontWeight": 600},
             "line": {"strokeWidth": 2, "color": STEAM},
-            "bar": {"color": STEAM, "cornerRadiusEnd": 4},
+            "bar": {"color": STEAM, "cornerRadiusEnd": 0},
             "point": {"color": STEAM, "filled": True, "size": 80},
             "rect": {"stroke": NAVY},
             "range": {"category": [STEAM, TWITCH]},
