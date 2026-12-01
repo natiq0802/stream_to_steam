@@ -3,6 +3,8 @@
 An hourly batch pipeline that tracks Twitch viewership and Steam player counts
 for the same games, to see whether streams lead to players.
 
+**Live dashboard: https://stream-to-steam.streamlit.app**
+
 ## How it works
 
 1. **Extract** (Python): pull Steam player counts and live Twitch streams for

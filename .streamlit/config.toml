@@ -1,9 +1,17 @@
+# Steam navy surfaces with Twitch purple accents.
 [theme]
-base = "light"
-primaryColor = "#2a78d6"
-backgroundColor = "#fcfcfb"
-secondaryBackgroundColor = "#f3f2ee"
-textColor = "#0b0b0b"
+base = "dark"
+primaryColor = "#9146ff"
+backgroundColor = "#1b2838"
+secondaryBackgroundColor = "#233447"
+textColor = "#c7d5e0"
+linkColor = "#66c0f4"
+borderColor = "#2f4458"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+headingFont = "Inter"
+headingFontWeights = [800, 700, 700, 600, 600, 600]
+baseRadius = "0.5rem"
+chartCategoricalColors = ["#3d9be9", "#9146ff"]
 
 [server]
 headless = true

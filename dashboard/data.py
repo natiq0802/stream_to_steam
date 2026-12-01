@@ -36,15 +36,28 @@ from `{{project}}.{DATASET_TABLE}`
 order by snapshot_hour, game_name
 """
 
-# Colors from the chart palette (light mode). Text uses ink colors, never series colors.
-BLUE = "#2a78d6"
-ORANGE = "#eb6834"
-INK = "#0b0b0b"
-INK_SECONDARY = "#52514e"
-INK_MUTED = "#898781"
-GRID = "#e1e0d9"
-AXIS = "#c3c2b7"
-SEQUENTIAL_BLUE = ["#cde2fb", "#86b6ef", "#3987e5", "#1c5cab", "#0d366b"]
+# Colors: Steam's navy for surfaces, Steam blue for Steam data, Twitch purple for
+# Twitch data. Both series colors are checked for contrast and color-blind separation
+# on the navy background. Text uses ink colors, never series colors.
+NAVY = "#1b2838"  # page background (Steam store navy)
+NAVY_DARK = "#171a21"  # Steam's header navy
+STEAM = "#3d9be9"
+TWITCH = "#9146ff"
+INK = "#ffffff"
+INK_SECONDARY = "#c7d5e0"
+INK_MUTED = "#8f98a0"
+GRID = "#2a3f54"
+AXIS = "#3d5266"
+# Sequential ramps for heatmaps: dark (near the background) = low, bright = high.
+STEAM_RAMP = ["#1f3550", "#245585", "#3d9be9", "#8cc4f0", "#d6ebfb"]
+TWITCH_RAMP = ["#2b2450", "#4f2f99", "#9146ff", "#b98cff", "#e6d6ff"]
+
+STEAM_ART = "https://cdn.cloudflare.steamstatic.com/steam/apps/{appid}/{kind}.jpg"
+
+
+def game_art(appid: int, kind: str = "header") -> str:
+    """Steam's store artwork: "header" (460x215 capsule) or "library_hero" (wide banner)."""
+    return STEAM_ART.format(appid=int(appid), kind=kind)
 
 
 def _service_account_info() -> dict | None:
@@ -92,16 +105,19 @@ def _chart_theme() -> alt.theme.ThemeConfig:
     return {
         "config": {
             "background": "transparent",
+            "font": "Inter, sans-serif",
             "view": {"stroke": None},
             "axis": axis,
             "axisX": {"grid": False},
             "legend": {"labelColor": INK_SECONDARY, "titleColor": INK_SECONDARY, "orient": "top"},
             "header": {"labelColor": INK, "labelFontSize": 12, "labelFontWeight": 600},
             "title": {"color": INK, "anchor": "start", "fontSize": 13, "fontWeight": 600},
-            "line": {"strokeWidth": 2, "color": BLUE},
-            "bar": {"color": BLUE, "cornerRadiusEnd": 4},
-            "point": {"color": BLUE, "filled": True, "size": 80},
-            "range": {"category": [BLUE, ORANGE]},
+            "line": {"strokeWidth": 2, "color": STEAM},
+            "bar": {"color": STEAM, "cornerRadiusEnd": 4},
+            "point": {"color": STEAM, "filled": True, "size": 80},
+            "rect": {"stroke": NAVY},
+            "range": {"category": [STEAM, TWITCH]},
+            "axisY": {"domain": False, "ticks": False},
         }
     }
 

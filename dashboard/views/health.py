@@ -4,8 +4,9 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 from charts import hover_line
+from ui import credit, hero, link_chip, pipeline_flow
 
-from data import AXIS, TWITCH_STREAM_CAP, load_hourly, show_chart
+from data import AXIS, TWITCH, TWITCH_STREAM_CAP, load_hourly, show_chart
 
 # The same thresholds as the dbt source freshness check that gates every run.
 WARN_AFTER = pd.Timedelta(hours=3)
@@ -14,12 +15,26 @@ ERROR_AFTER = pd.Timedelta(hours=12)
 df, loaded_at = load_hourly()
 games_tracked = df["game_name"].nunique()
 
-st.title("Pipeline health")
-st.caption(
-    "Every hour, Airflow extracts Steam and Twitch, lands raw JSON in Cloud Storage, checks "
-    "source freshness, then runs dbt build (models plus data tests) in BigQuery. "
-    "This page checks the result: the final table. Hours are UTC, matching the pipeline."
+hero(
+    "Behind the numbers",
+    "Is the pipeline healthy?",
+    "The data on the other tab comes from a batch pipeline that runs unattended every hour on a "
+    "home Linux server. This page checks its output: is the newest data on time, did every hour "
+    "arrive with both sources and all 10 games, and is anything close to a limit? "
+    "Hours here are UTC, matching the pipeline.",
+    [link_chip("Built by Natiq Khan ↗", "https://github.com/natiq0802")],
 )
+pipeline_flow(
+    [
+        ("Steam & Twitch APIs", "source"),
+        ("Python extractors", "validate with Pydantic"),
+        ("Cloud Storage", "raw JSON, by date"),
+        ("BigQuery", "external tables"),
+        ("dbt", "models + 18 tests"),
+        ("This dashboard", "refreshes hourly"),
+    ]
+)
+st.caption("Apache Airflow runs every step on the hour, and stops the run if source data is stale.")
 
 # ---- Freshness -----------------------------------------------------------------
 latest_hour = df["snapshot_hour"].max()
@@ -147,6 +162,7 @@ with left:
                 alt.Tooltip("utc_hour:T", title="Hour (UTC)", format="%a %b %-d, %H:00"),
                 alt.Tooltip("live_streams:Q", title="Live streams", format=",.0f"),
             ],
+            color=TWITCH,
         )
     )
     st.caption("A sudden drop to zero or a flat line would mean the Twitch extractor broke.")
@@ -157,7 +173,7 @@ with right:
     order = peaks.sort_values("live_streams", ascending=False)["game_name"].tolist()
     peak_bars = (
         alt.Chart(peaks)
-        .mark_bar(size=14)
+        .mark_bar(size=14, color=TWITCH)
         .encode(
             y=alt.Y("game_name:N", sort=order, title=None, axis=alt.Axis(labelLimit=160)),
             x=alt.X(
@@ -180,3 +196,4 @@ with right:
     )
 
 st.caption(f"Data loaded from BigQuery at {loaded_at:%b %-d, %H:%M} UTC; refreshes hourly.")
+credit()

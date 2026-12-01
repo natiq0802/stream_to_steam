@@ -4,14 +4,25 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 from charts import hover_line
+from ui import credit, game_banner, game_cards, hero, legend_chip, link_chip
 
-from data import INK_SECONDARY, SEQUENTIAL_BLUE, load_hourly, show_chart
+from data import (
+    INK_SECONDARY,
+    NAVY,
+    STEAM,
+    STEAM_RAMP,
+    TWITCH,
+    TWITCH_RAMP,
+    load_hourly,
+    show_chart,
+)
 
 WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+# Each measure keeps its source's color everywhere: Steam blue, Twitch purple.
 METRICS = {
-    "Steam players": ("steam_players", ",.0f"),
-    "Twitch viewers": ("twitch_viewers", ",.0f"),
-    "Viewers per 100 players": ("viewers_per_100", ",.1f"),
+    "Steam players": ("steam_players", ",.0f", STEAM),
+    "Twitch viewers": ("twitch_viewers", ",.0f", TWITCH),
+    "Viewers per 100 players": ("viewers_per_100", ",.1f", TWITCH),
 }
 
 df, _ = load_hourly()
@@ -20,10 +31,20 @@ df, _ = load_hourly()
 df.loc[df["steam_players"] == 0, "steam_players"] = pd.NA
 df["viewers_per_100"] = df["twitch_viewers"] / df["steam_players"] * 100
 
-st.title("Played vs watched")
-st.caption(
-    "Concurrent Steam players and live Twitch viewers for the same 10 games, sampled every hour. "
-    "A high viewers-per-player ratio means a game is watched far more than it is played."
+first_seen = df["local_hour"].min()
+hero(
+    "Stream to Steam",
+    "Who's playing, and who's watching?",
+    f"Every hour since {first_seen:%B %-d}, an automated pipeline has recorded how many people "
+    "are playing 10 popular games on Steam and how many are watching them live on Twitch. "
+    "This page puts the two side by side: which games are watched more than they're played, "
+    "how each audience rises and falls through the day, and when each game peaks. "
+    "Times are US Eastern.",
+    [
+        legend_chip(STEAM, "Steam players"),
+        legend_chip(TWITCH, "Twitch viewers"),
+        link_chip("Built by Natiq Khan ↗", "https://github.com/natiq0802"),
+    ],
 )
 
 # ---- Filter -----------------------------------------------------------------
@@ -79,6 +100,19 @@ most_watched = summary.sort_values("viewers_per_100", ascending=False).iloc[0]
 players, players_delta = total_and_delta("steam_players")
 viewers, viewers_delta = total_and_delta("twitch_viewers")
 
+st.subheader("The 10 games right now")
+game_cards(
+    [
+        {
+            "appid": r.steam_appid,
+            "name": r.game_name,
+            "players": None if pd.isna(r.steam_players) else r.steam_players,
+            "viewers": None if pd.isna(r.twitch_viewers) else r.twitch_viewers,
+        }
+        for r in latest.sort_values("steam_players", ascending=False).itertuples()
+    ]
+)
+
 k1, k2, k3, k4 = st.columns(4)
 k1.metric(
     f"Steam players · {latest['local_hour'].iloc[0]:%b %-d, %-I %p}",
@@ -112,7 +146,12 @@ with left:
     ratio_order = summary.sort_values("viewers_per_100", ascending=False)["game_name"].tolist()
     bars = alt.Chart(summary).encode(
         y=alt.Y("game_name:N", sort=ratio_order, title=None, axis=alt.Axis(labelLimit=160)),
-        x=alt.X("viewers_per_100:Q", title="Viewers per 100 players"),
+        x=alt.X(
+            "viewers_per_100:Q",
+            title="Viewers per 100 players",
+            # Leave room past the longest bar for its value label.
+            scale=alt.Scale(domain=[0, summary["viewers_per_100"].max() * 1.15], nice=False),
+        ),
         tooltip=[
             alt.Tooltip("game_name:N", title="Game"),
             alt.Tooltip("viewers_per_100:Q", title="Viewers per 100 players", format=",.1f"),
@@ -123,7 +162,7 @@ with left:
     labels = bars.mark_text(align="left", dx=4, color=INK_SECONDARY, fontSize=11).encode(
         text=alt.Text("viewers_per_100:Q", format=",.1f")
     )
-    show_chart((bars.mark_bar(size=16) + labels).properties(height=360))
+    show_chart((bars.mark_bar(size=16, color=TWITCH) + labels).properties(height=360))
     st.caption(
         "GTA V's ratio is inflated: many of its players are on Rockstar's own launcher or "
         "consoles, which Steam doesn't count."
@@ -151,7 +190,7 @@ with right:
             alt.Tooltip("avg_streams:Q", title="Avg live streams", format=",.0f"),
         ],
     )
-    dots = base.mark_point(size=110, stroke="white", strokeWidth=2, opacity=1)
+    dots = base.mark_point(size=110, color=TWITCH, stroke=NAVY, strokeWidth=2, opacity=1)
     # Name each dot. The biggest games crowd the right edge, so their labels go to the
     # left, alternating above and below the dot so neighbours don't collide.
     big = alt.datum.avg_players > 250_000
@@ -186,10 +225,10 @@ metric_label = (
     )
     or "Steam players"
 )
-column, fmt = METRICS[metric_label]
+column, fmt, color = METRICS[metric_label]
 small_multiples = (
     alt.Chart(hourly)
-    .mark_line(strokeWidth=1.5)
+    .mark_line(strokeWidth=1.5, color=color)
     .encode(
         x=alt.X("local_hour:T", title=None, axis=alt.Axis(format="%b %-d", labelAngle=0)),
         y=alt.Y(f"{column}:Q", title=None, axis=alt.Axis(format="~s")),
@@ -213,6 +252,11 @@ st.subheader("One game in detail")
 game = st.selectbox("Game", games_by_size, index=0)
 one = hourly[hourly["game_name"] == game]
 row = summary.set_index("game_name").loc[game]
+game_banner(
+    one["steam_appid"].iloc[0],
+    game,
+    f"{row['avg_players']:,.0f} players and {row['avg_viewers']:,.0f} viewers on an average hour",
+)
 peak_p = one.loc[one["steam_players"].idxmax()]
 peak_v = one.loc[one["twitch_viewers"].idxmax()]
 
@@ -251,6 +295,7 @@ with c1:
             "steam_players",
             None,
             [hour_tip, alt.Tooltip("steam_players:Q", title="Steam players", format=",.0f")],
+            color=STEAM,
         ).properties(title="Steam players")
     )
 with c2:
@@ -265,6 +310,7 @@ with c2:
                 alt.Tooltip("twitch_viewers:Q", title="Twitch viewers", format=",.0f"),
                 alt.Tooltip("live_streams:Q", title="Live streams", format=",.0f"),
             ],
+            color=TWITCH,
         ).properties(title="Twitch viewers")
     )
 
@@ -276,6 +322,7 @@ heat_metric = (
     or "Steam players"
 )
 heat_column = METRICS[heat_metric][0]
+heat_ramp = STEAM_RAMP if heat_metric == "Steam players" else TWITCH_RAMP
 week = (
     one.assign(
         weekday=one["local_hour"].dt.day_of_week.map(dict(enumerate(WEEKDAYS))),
@@ -286,14 +333,14 @@ week = (
 )
 heatmap = (
     alt.Chart(week)
-    .mark_rect(cornerRadius=2, stroke="white", strokeWidth=2)
+    .mark_rect(cornerRadius=2, stroke=NAVY, strokeWidth=2)
     .encode(
         x=alt.X("hour:O", title="Hour of day (ET)", axis=alt.Axis(labelAngle=0)),
         y=alt.Y("weekday:O", sort=WEEKDAYS, title=None),
         color=alt.Color(
             f"{heat_column}:Q",
             title=None,
-            scale=alt.Scale(range=SEQUENTIAL_BLUE),
+            scale=alt.Scale(range=heat_ramp),
             legend=alt.Legend(format="~s", orient="right"),
         ),
         tooltip=[
@@ -335,3 +382,5 @@ with st.expander("Table view"):
             "top_stream_share": st.column_config.NumberColumn("Top stream share", format="percent"),
         },
     )
+
+credit()

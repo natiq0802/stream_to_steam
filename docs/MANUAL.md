@@ -1342,10 +1342,11 @@ nothing else.
 | `dashboard/app.py` | Entry point. Sets up the two pages and the sidebar. |
 | `dashboard/data.py` | BigQuery connection, the one query, colors and the chart theme. |
 | `dashboard/charts.py` | The line chart with a hover crosshair, used on both pages. |
+| `dashboard/ui.py` | Page styling (CSS) and the HTML pieces: intro, game cards with Steam artwork, game banner, pipeline diagram. |
 | `dashboard/views/games.py` | "Played vs watched": ratios, scatter, small multiples, one game in detail. |
 | `dashboard/views/health.py` | "Pipeline health": freshness, missing hours, Steam glitches, stream cap. |
 | `dashboard/requirements.txt` | Pinned packages for Streamlit Community Cloud (it does not use `uv`). |
-| `.streamlit/config.toml` | Theme colors and settings, read both locally and in the cloud. |
+| `.streamlit/config.toml` | Theme: Steam navy background, Twitch purple accents, Inter font. Read locally and in the cloud. |
 | `.streamlit/secrets.toml` | Local secrets file, if you ever make one. Git ignores it. |
 
 ### Why it costs nothing
@@ -1364,7 +1365,7 @@ nothing else.
 uv run --group dashboard --env-file .env streamlit run dashboard/app.py
 ```
 
-Open http://localhost:8501. It uses your own Google login (Application Default
+Open http://localhost:8501. Streamlit doesn't always reload `data.py`, `ui.py` or `charts.py` when you edit them: stop it (Ctrl+C) and start it again to see those changes. It uses your own Google login (Application Default
 Credentials). If it fails with an auth error, run
 `gcloud auth application-default login` as natiq0802@gmail.com.
 

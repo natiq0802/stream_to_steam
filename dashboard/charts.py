@@ -3,7 +3,7 @@
 import altair as alt
 import pandas as pd
 
-from data import AXIS, BLUE
+from data import AXIS, NAVY, STEAM
 
 
 def hover_line(
@@ -13,7 +13,7 @@ def hover_line(
     y_title: str | None,
     tooltip: list[alt.Tooltip],
     height: int = 240,
-    color: str = BLUE,
+    color: str = STEAM,
 ) -> alt.LayerChart:
     """A line with a crosshair: hovering anywhere snaps to the nearest hour and shows its values."""
     hover = alt.selection_point(
@@ -28,7 +28,7 @@ def hover_line(
     rule = base.mark_rule(color=AXIS, strokeWidth=1).encode(
         opacity=alt.condition(hover, alt.value(1), alt.value(0)), tooltip=tooltip
     )
-    dot = base.mark_point(filled=True, size=70, color=color, stroke="white", strokeWidth=2).encode(
+    dot = base.mark_point(filled=True, size=70, color=color, stroke=NAVY, strokeWidth=2).encode(
         y=f"{y}:Q", opacity=alt.condition(hover, alt.value(1), alt.value(0))
     )
     return alt.layer(line, targets, rule, dot).properties(height=height)
