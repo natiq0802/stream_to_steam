@@ -28,3 +28,7 @@ dbt/.user.yml
 
 # Streamlit secrets (service account key for the dashboard)
 .streamlit/secrets.toml
+
+# Personal interview notes: keep out of the public repo
+REFRESHER.md
+REFRESHER.pdf
